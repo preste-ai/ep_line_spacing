@@ -1,80 +1,84 @@
-'use strict';
+"use strict";
 
 //Row spacing height
-const spacings = ['auto', '1.5', '2.5', '3.2', '6.4']
+const spacings = ["auto", "1.5", "2", "2.5", "3", "3.5"];
 
-const range = (start, end) => Array.from(
-    Array(Math.abs(end - start) + 1),
-    (_, i) => start + i
-);
+const range = (start, end) =>
+  Array.from(Array(Math.abs(end - start) + 1), (_, i) => start + i);
 
 // Bind the event handler to the toolbar buttons
 exports.postAceInit = (hookName, context) => {
-    const lineSelection = $('#line-spacing, select.line-spacing-selection');
+  const lineSelection = $("#line-spacing, select.line-spacing-selection");
 
-    lineSelection.on('change', function () {
-        const value = $(this).val();
+  lineSelection.on("change", function () {
+    const value = $(this).val();
+    const level = spacings.indexOf(value);
 
-        context.ace.callWithAce((ace) => {
-            ace.ace_lineSpacing(value); 
-        }, 'insertSpacingHeight', true);
-    })
-}
+    if (level === -1) return;
+
+    context.ace.callWithAce(
+      (ace) => {
+        ace.ace_lineSpacing(level);
+      },
+      "insertSpacingHeight",
+      true
+    );
+  });
+};
 
 //function extension
-exports.aceInitialized = (hookName, context) => { 
-    context.editorInfo.ace_lineSpacing = (level) => { 
-        const rep = context.rep;
-        const documentAttributeManager = context.documentAttributeManager;
+exports.aceInitialized = (hookName, context) => {
+  context.editorInfo.ace_lineSpacing = (level) => {
+    const rep = context.rep;
+    const documentAttributeManager = context.documentAttributeManager;
 
-        if (!(rep.selStart && rep.selEnd) || (level >= 0 && spacings[level] === undefined)) {
-            return;
-        }
-
-        const firstLine = rep.selStart[0];
-        const lastLine = Math.max(firstLine, rep.selEnd[0] - ((rep.selEnd[1] === 0) ? 1 : 0));
-
-        range(firstLine, lastLine).forEach((i) => {
-            if (level >= 0) {
-                documentAttributeManager.setAttributeOnLine(i, 'lineHeight', spacings[level]);
-            } else {
-                documentAttributeManager.removeAttributeOnLine(i, 'lineHeight');
-            }
-        });
+    if (
+      !(rep.selStart && rep.selEnd) ||
+      level < 0 ||
+      level >= spacings.length
+    ) {
+      return;
     }
-}
+
+    const firstLine = rep.selStart[0];
+    const lastLine = Math.max(
+      firstLine,
+      rep.selEnd[0] - (rep.selEnd[1] === 0 ? 1 : 0)
+    );
+
+    range(firstLine, lastLine).forEach((i) => {
+      documentAttributeManager.setAttributeOnLine(
+        i,
+        "lineHeight",
+        spacings[level]
+      );
+    });
+  };
+};
 
 //return html tag
 exports.aceDomLineProcessLineAttributes = (name, context) => {
-    const cls = context.cls;
-    const lineSpacingType = /(?:^| )lineHeight:([A-Za-z.0-9]*)/.exec(cls);
-    let tagIndex;
+  const cls = context.cls;
+  const lineSpacingType = /(?:^| )lineHeight:([A-Za-z.0-9]*)/.exec(cls);
 
-    if (lineSpacingType !== null && lineSpacingType.length >= 0) {
-        tagIndex = spacings.indexOf(lineSpacingType[1]);
-    } else {
-        return;
-    }
+  if (!lineSpacingType || !lineSpacingType[1]) return;
 
-    if (tagIndex !== undefined && tagIndex >= 0) {
-        const tag = spacings[tagIndex];
-        const styles =
-            `width:100%;margin:0 auto;list-style-position:inside;display:block;line-height:${tag}`;
-        const modifier = {
-            preHtml: `<lineHeight-${tag} style="${styles}">`, //ex  lineHeight-6.4, lineHeight-auto
-            postHtml: `</lineHeight-${tag}>`,
-            processedMarker: true,
-        };
-        return [modifier];
-    }
-    return [];
+  const tag = lineSpacingType[1];
+
+  if (!spacings.includes(tag)) return;
+
+  const styles = `width:100%;margin:0 auto;list-style-position:inside;display:block;line-height:${tag}`;
+  const modifier = {
+    preHtml: `<lineHeight-${tag} style="${styles}">`,
+    postHtml: `</lineHeight-${tag}>`,
+    processedMarker: true,
+  };
+  return [modifier];
 };
 
 //lineHeight class
 exports.aceAttribsToClasses = (hookName, context) => {
-    if (context.key === 'lineHeight') {
-        return [`lineHeight:${context.value}`];
-    } else {
-        return;
-    }
-}
+  if (context.key === "lineHeight") {
+    return [`lineHeight:${context.value}`];
+  }
+};
