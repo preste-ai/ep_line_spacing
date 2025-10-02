@@ -15,7 +15,6 @@ exports.postAceInit = (hookName, context) => {
     const level = spacings.indexOf(value);
 
     if (level === -1) return;
-
     context.ace.callWithAce(
       (ace) => {
         ace.ace_lineSpacing(level);
@@ -47,6 +46,14 @@ exports.aceInitialized = (hookName, context) => {
     );
 
     range(firstLine, lastLine).forEach((i) => {
+      const current = documentAttributeManager.getAttributeOnLine(
+        i,
+        "lineHeight"
+      );
+
+      if (current === spacings[level]) {
+        documentAttributeManager.setAttributeOnLine(i, "");
+      }
       documentAttributeManager.setAttributeOnLine(
         i,
         "lineHeight",
@@ -66,11 +73,10 @@ exports.aceDomLineProcessLineAttributes = (name, context) => {
   const tag = lineSpacingType[1];
 
   if (!spacings.includes(tag)) return;
-
   const styles = `width:100%;margin:0 auto;list-style-position:inside;display:block;line-height:${tag}`;
   const modifier = {
-    preHtml: `<lineHeight-${tag} style="${styles}">`,
-    postHtml: `</lineHeight-${tag}>`,
+    preHtml: `<div class="lineHeight-block" style="${styles}">`,
+    postHtml: `</div>`,
     processedMarker: true,
   };
   return [modifier];
