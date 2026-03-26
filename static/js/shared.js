@@ -1,6 +1,6 @@
 "use strict";
 
-const spacings = ["auto", "1.5", "2", "2.5", "3", "3.5"];
+const spacings = ["auto", "1.7", "2.2", "2.7", "3.2", "3.7"];
 
 //I'm not sure what it does.
 

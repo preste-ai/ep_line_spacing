@@ -1,7 +1,7 @@
 "use strict";
 
 //Row spacing height
-const spacings = ["auto", "1.5", "2", "2.5", "3", "3.5"];
+const spacings = ["auto", "1.7", "2.2", "2.7", "3.2", "3.7"];
 
 const range = (start, end) =>
   Array.from(Array(Math.abs(end - start) + 1), (_, i) => start + i);
